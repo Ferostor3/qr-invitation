@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Generador | Invitación</title>
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💌</text></svg>">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Playfair+Display:ital,wght@0,700;1,400&family=Great+Vibes&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --primary: #d4af37;
+            --dark: #2c3e50;
+            --bg-card: #ffffff;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #f0f2f5;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .controls {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 550px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            position: relative;
+        }
+
+        .controls h3 {
+            grid-column: span 2;
+            margin: 0;
+            font-family: 'Playfair Display';
+            color: #333;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        .controls label {
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #666;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .controls input[type="text"],
+        .controls input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        .color-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f9f9f9;
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+
+        .color-group input {
+            border: none;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            background: none;
+        }
+
+        /* Estilo para el botón del Generador de QR */
+        .qr-link-container {
+            grid-column: span 2;
+            background: #fff4e6;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px dashed #ff922b;
+            text-align: center;
+        }
+
+        .btn-link {
+            display: inline-block;
+            background: #ff922b;
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-top: 5px;
+            transition: 0.3s;
+        }
+
+        .btn-link:hover {
+            background: #f76707;
+        }
+
+        .button-group {
+            grid-column: span 2;
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            color: white;
+        }
+
+        .btn-png {
+            background: #27ae60;
+        }
+
+        .btn-pdf {
+            background: #2980b9;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        /* --- DISEÑO DE LA INVITACIÓN --- */
+        #invitacion {
+            width: 450px;
+            height: 630px;
+            background: var(--bg-card);
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+            box-sizing: border-box;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            transition: background 0.3s;
+        }
+
+        .corner {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border: 4px solid var(--primary);
+            z-index: 0;
+            transition: border-color 0.3s;
+        }
+
+        .top-left {
+            top: 25px;
+            left: 25px;
+            border-right: none;
+            border-bottom: none;
+            border-top-left-radius: 10px;
+        }
+
+        .bottom-right {
+            bottom: 25px;
+            right: 25px;
+            border-left: none;
+            border-top: none;
+            border-bottom-right-radius: 10px;
+        }
+
+        .content {
+            z-index: 1;
+            text-align: center;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            margin: 0;
+            color: var(--dark);
+            transition: color 0.3s;
+        }
+
+        .personal-info {
+            margin: 15px 0;
+        }
+
+        .name-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #888;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .name-value {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.2rem;
+            color: var(--primary);
+            transition: color 0.3s;
+        }
+
+        .message {
+            font-size: 1rem;
+            color: #555;
+            font-style: italic;
+            margin: 10px 0;
+        }
+
+        #qr-preview {
+            width: 170px;
+            height: 170px;
+            border: 2px solid var(--primary);
+            margin: 10px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            padding: 5px;
+            transition: border-color 0.3s;
+        }
+
+        #qr-preview img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .footer-text {
+            font-size: 0.75rem;
+            color: #aaa;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        /* Derechos de Autor */
+        footer {
+            margin-top: 40px;
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            text-align: center;
+            border-top: 1px solid #ddd;
+            padding-top: 20px;
+            width: 100%;
+            max-width: 550px;
+        }
+
+        footer strong {
+            color: #2c3e50;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="controls">
+        <h3>Herramienta de Invitaciones</h3>
+
+        <div class="full-width">
+            <label>Título de la Invitación</label>
+            <input type="text" id="inputTitulo" placeholder="¡Estás Invitado!" oninput="update()">
+        </div>
+
+        <div>
+            <label>Para:</label>
+            <input type="text" id="inputPara" placeholder="Nombre del invitado" oninput="update()">
+        </div>
+        <div>
+            <label>De:</label>
+            <input type="text" id="inputDe" placeholder="Tu nombre" oninput="update()">
+        </div>
+
+        <div class="color-group">
+            <input type="color" id="colorAccent" value="#d4af37" oninput="updateColors()">
+            <label>Color Marco</label>
+        </div>
+        <div class="color-group">
+            <input type="color" id="colorDark" value="#2c3e50" oninput="updateColors()">
+            <label>Color Titulo</label>
+        </div>
+        <div class="color-group full-width">
+            <input type="color" id="colorBG" value="#ffffff" oninput="updateColors()">
+            <label>Fondo de la Tarjeta</label>
+        </div>
+
+        <div class="qr-link-container">
+            <label style="color: #e67e22;">1. Genera tu código aquí:</label>
+            <a href="https://qr-generator-isc.netlify.app/" target="_blank" class="btn-link">Ir a Generador de QR</a>
+        </div>
+
+        <div class="full-width">
+            <label>2. Sube el código generado (PNG):</label>
+            <input type="file" id="qrFile" accept="image/*" onchange="previewQR(event)">
+        </div>
+
+        <div class="button-group">
+            <button class="btn btn-png" onclick="descargar('png')">Guardar como Imagen</button>
+            <button class="btn btn-pdf" onclick="descargar('pdf')">Guardar como PDF</button>
+        </div>
+    </div>
+
+    <div id="invitacion">
+        <div class="corner top-left"></div>
+        <div class="corner bottom-right"></div>
+
+        <div class="content">
+            <h1 id="invTitulo">¡Estás Invitado!</h1>
+
+            <div class="personal-info">
+                <span class="name-label">Para:</span>
+                <span id="invPara" class="name-value">Invitado</span>
+            </div>
+
+            <div class="personal-info">
+                <span class="name-label">De parte de:</span>
+                <span id="invDe" class="name-value">Tu nombre</span>
+            </div>
+
+            <div>
+                <p class="message">Escanea el código para ver la sorpresa:</p>
+                <div id="qr-preview">
+                    <span style="color:#ccc; font-size: 0.8rem;">Sube un QR</span>
+                </div>
+            </div>
+
+            <div class="footer-text">¡Que lo disfrutes!</div>
+        </div>
+    </div>
+
+    <footer>
+        &copy; <span id="year"></span> Creado por <strong>Fernando Vazquez</strong>. Todos los derechos reservados.
+    </footer>
+
+    <script>
+        function update() {
+            document.getElementById('invPara').innerText = document.getElementById('inputPara').value || "Invitado";
+            document.getElementById('invDe').innerText = document.getElementById('inputDe').value || "Tu nombre";
+            document.getElementById('invTitulo').innerText = document.getElementById('inputTitulo').value || "¡Estás Invitado!";
+        }
+
+        function updateColors() {
+            const accent = document.getElementById('colorAccent').value;
+            const dark = document.getElementById('colorDark').value;
+            const bg = document.getElementById('colorBG').value;
+
+            document.documentElement.style.setProperty('--primary', accent);
+            document.documentElement.style.setProperty('--dark', dark);
+            document.documentElement.style.setProperty('--bg-card', bg);
+        }
+
+        function previewQR(event) {
+            const reader = new FileReader();
+            reader.onload = function () {
+                const preview = document.getElementById('qr-preview');
+                preview.innerHTML = `<img src="${reader.result}">`;
+            }
+            if (event.target.files[0]) reader.readAsDataURL(event.target.files[0]);
+        }
+
+        async function descargar(formato) {
+            const area = document.getElementById('invitacion');
+            const canvas = await html2canvas(area, { scale: 3, backgroundColor: null });
+            const imgData = canvas.toDataURL('image/png');
+
+            if (formato === 'png') {
+                const link = document.createElement('a');
+                link.download = 'invitacion.png';
+                link.href = imgData;
+                link.click();
+            } else {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const width = pdf.internal.pageSize.getWidth();
+                const height = (canvas.height * width) / canvas.width;
+                pdf.addImage(imgData, 'PNG', 0, 0, width, height);
+                pdf.save("invitacion.pdf");
+            }
+        }
+
+        // Actualiza el año automáticamente
+        document.getElementById('year').innerText = new Date().getFullYear();
+    </script>
+
+</body>
+
+</html>
